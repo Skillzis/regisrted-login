@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Личный кабинет</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="page-bg"></div>
+  <main class="wrapper">
+    <div class="card dashboard" style="text-align:center;">
+      <button id="backHome" class="back-btn" title="Назад"> Назад</button>
+
+    <div class="avatar-row" style="display:flex;align-items:center;gap:12px;flex-direction:column;">
+      <div class="avatar" id="avatar" title="Аватар пользователя" role="region" aria-label="Аватар пользователя">
+        <div class="avatar-inner" aria-hidden="true"></div>
+      </div>
+      <input id="avatarInput" type="file" accept="image/*" style="display:none" />
+
+      <div class="avatar-actions" style="margin-top:18px;display:flex;gap:10px;align-items:center;">
+        <button id="avatarBtn" class="dash-btn">Добавить аватар</button>
+        <button id="avatarDelete" class="dash-btn avatar-delete" style="display:none">Удалить аватар</button>
+        <button id="avatarView" class="dash-btn" style="display:none">Просмотреть</button>
+      </div>
+    </div>
+
+      <h1 class="title">Личный кабинет</h1>
+      <p id="welcome" class="dashboard-welcome"></p>
+
+      <div class="dashboard-panel">
+        <div class="dash-buttons">
+          <button class="dash-btn">Сменить пароль</button>
+          <button class="dash-btn">Сменить почту</button>
+          <button class="dash-btn">Мои данные</button>
+        </div>
+
+        <div style="margin-top:18px;display:flex;gap:12px;justify-content:center;">
+          <button id="logout" type="button" class="btn" style="max-width:160px;"><span class="btn-text">Выйти</span></button>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script>
+    (function(){
+      const user = sessionStorage.getItem('sessionUser');
+      if (!user) {
+        // Если нет сессии — редирект на страницу входа
+        window.location.href = 'index.html';
+        return;
+      }
+      document.getElementById('welcome').textContent = 'Здравствуйте, ' + user + '!';
+
+      // --- АВАТАР: подгрузка, клик для выбора файла, обработка и сохранение в localStorage ---
+  const avatar = document.getElementById('avatar');
+  const avatarInput = document.getElementById('avatarInput');
+  let lastAvatar = null;
+
+  // При загрузке страницы — если в localStorage есть сохранённый аватар, подставляем
+  // используем внутреннюю обёртку .avatar-inner и кнопку удаления .avatar-delete
+  const avatarInner = avatar.querySelector('.avatar-inner');
+  const avatarDelete = document.getElementById('avatarDelete');
+  // Получаем элементы управления аватаром заранее — чтобы не использовать их до объявления
+  const avatarBtn = document.getElementById('avatarBtn');
+  const avatarView = document.getElementById('avatarView');
+      try {
+        const saved = localStorage.getItem('userAvatar');
+        if (saved) {
+          // Вставляем <img> в avatarInner с object-fit: cover чтобы не было плитки/мозаики
+          avatarInner.innerHTML = '';
+          avatarInner.style.backgroundImage = '';
+          const im = document.createElement('img');
+          im.src = saved;
+          im.alt = 'Аватар';
+          // Гарантируем, что изображение займёт весь круг и будет видно
+          im.style.width = '100%'; im.style.height = '100%'; im.style.objectFit = 'cover'; im.style.display = 'block'; im.style.borderRadius = '50%';
+          im.onload = function(){ console.log('avatar img loaded from storage', im.naturalWidth, im.naturalHeight); };
+          avatarInner.appendChild(im);
+          // Резерв: выставим background-image на случай, если <img> не отображается
+          avatarInner.style.backgroundImage = `url('${saved}')`;
+          avatarInner.style.backgroundSize = 'cover';
+          avatarInner.style.backgroundPosition = 'center';
+          avatar.setAttribute('data-has', '1');
+        }
+      } catch (e) { /* ignore */ }
+  if (avatarBtn) avatarBtn.textContent = avatarInner.querySelector('img') ? 'Изменить аватар' : 'Добавить аватар';
+  // Ensure delete/view buttons visible state
+  if (avatarDelete) avatarDelete.style.display = avatarInner.querySelector('img') ? 'inline-block' : 'none';
+  if (avatarView) avatarView.style.display = avatarInner.querySelector('img') ? 'inline-block' : 'none';
+      try { updateAvatarBtn(); } catch(e) {}
+
+  // Кнопка под аватаром — переключаем текст в зависимости от наличия аватара
+      function updateAvatarBtn() {
+        try {
+          const has = avatar.getAttribute('data-has') === '1' || !!localStorage.getItem('userAvatar');
+          avatarBtn.textContent = has ? 'Изменить аватар' : 'Добавить аватар';
+          // Показать/скрыть кнопку удаления в зависимости от наличия аватара
+          if (avatarDelete) avatarDelete.style.display = has ? 'block' : 'none';
+          // Просмотр аватара
+          if (avatarView) avatarView.style.display = has ? 'block' : 'none';
+        } catch (e) { avatarBtn.textContent = 'Добавить аватар'; if (avatarDelete) avatarDelete.style.display = 'none'; }
+      }
+      updateAvatarBtn();
+
+      avatarBtn.addEventListener('click', function(ev){ ev.preventDefault(); avatarInput.click(); });
+
+      // Просмотреть аватар (открывает dataURL в новой вкладке)
+      if (avatarView) {
+        avatarView.addEventListener('click', function(ev){
+          ev.preventDefault();
+          try {
+            const url = localStorage.getItem('userAvatar');
+            if (url) window.open(url, '_blank'); else alert('Аватар не найден');
+          } catch(e){ alert('Не удалось открыть аватар'); }
+        });
+      }
+
+      // Удаление аватара (кнопка рядом) — теперь она находится в avatar-actions и легко кликается
+      if (avatarDelete) {
+        avatarDelete.addEventListener('click', function(ev){
+          ev.preventDefault();
+          if (!confirm('Удалить аватар?')) return;
+          try { localStorage.removeItem('userAvatar'); } catch(e){}
+          avatarInner.innerHTML = '';
+          avatar.removeAttribute('data-has');
+          updateAvatarBtn();
+          avatarDelete.style.display = 'none';
+          if (avatarView) avatarView.style.display = 'none';
+        });
+      }
+
+      // Обработка выбранного файла: центровое кадрирование и масштабирование
+      avatarInput.addEventListener('change', function(ev){
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        if (!file.type.startsWith('image/')) { alert('Пожалуйста, выберите изображение.'); return; }
+
+        const reader = new FileReader();
+        reader.onload = function(e){
+            console.log('reader.onload, result length:', e.target.result.length);
+            // Вставим быстрый preview (для диагностики)
+            try {
+              const preview = document.createElement('img');
+              preview.src = e.target.result;
+              preview.style.width = '100%'; preview.style.height = '100%'; preview.style.objectFit = 'cover'; preview.style.display = 'block'; preview.style.borderRadius = '50%';
+              avatarInner.innerHTML = ''; avatarInner.style.backgroundImage = '';
+              avatarInner.appendChild(preview);
+              console.log('preview appended');
+              lastAvatar = e.target.result;
+            } catch (pe) { console.warn('preview failed', pe); }
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = function(){
+            // Центровое кадрирование: берем меньшую сторону
+            const size = Math.min(img.width, img.height);
+            const sx = Math.floor((img.width - size) / 2);
+            const sy = Math.floor((img.height - size) / 2);
+            const outSize = 240; // финальный размер в px
+            const canvas = document.createElement('canvas');
+            canvas.width = outSize; canvas.height = outSize;
+            const ctx = canvas.getContext('2d');
+              ctx.clearRect(0,0,outSize,outSize);
+              // Fill a neutral background to detect transparency issues
+              ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,outSize,outSize);
+            // Рисуем кадрированное изображение с масштабированием
+            let dataUrl;
+            try {
+              ctx.drawImage(img, sx, sy, size, size, 0, 0, outSize, outSize);
+              // Получаем dataURL и сохраняем
+              dataUrl = canvas.toDataURL('image/png');
+              console.log('canvas toDataURL length:', dataUrl && dataUrl.length);
+            } catch (drawErr) {
+              console.error('drawImage/toDataURL failed:', drawErr);
+              // fallback — используем исходный dataURL, если обработка не удалась
+              dataUrl = e.target.result;
+            }
+            try { localStorage.setItem('userAvatar', dataUrl); } catch(e) { console.warn('Не удалось сохранить аватар в localStorage', e); }
+            // Вставляем результат в avatarInner (чтобы не удалять кнопку удаления)
+            avatarInner.innerHTML = '';
+            avatarInner.style.backgroundImage = '';
+            const im2 = document.createElement('img');
+            im2.src = dataUrl;
+            im2.alt = 'Аватар';
+            im2.style.width = '100%'; im2.style.height = '100%'; im2.style.objectFit = 'cover'; im2.style.display = 'block'; im2.style.borderRadius = '50%';
+            im2.onload = function(){ console.log('avatar img loaded after pick', im2.naturalWidth, im2.naturalHeight); };
+            im2.onerror = function(err){ console.error('im2 failed to load', err); };
+            avatarInner.appendChild(im2);
+            // Резервный background на случай проблем с отображением <img>
+            try { avatarInner.style.backgroundImage = `url('${dataUrl}')`; avatarInner.style.backgroundSize = 'cover'; avatarInner.style.backgroundPosition = 'center'; } catch(bgErr){ console.warn('setting background failed', bgErr); }
+            avatar.setAttribute('data-has', '1');
+            // Обновляем кнопку сразу же — без перезагрузки, показываем кнопку удаления и просмотр
+            try { updateAvatarBtn(); if (avatarDelete) avatarDelete.style.display = 'block'; if (avatarView) avatarView.style.display = 'block'; } catch(e){}
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+        // очищаем input чтобы можно было загрузить тот же файл ещё раз при желании
+        avatarInput.value = '';
+      });
+
+
+      // Заглушки для кнопок — пока что кликабельны, но никуда не ведут
+      Array.from(document.querySelectorAll('.dash-btn')).forEach(b => {
+        b.addEventListener('click', function(ev){
+          ev.preventDefault();
+          // Небольшой визуальный отклик
+          b.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-6px)' }, { transform: 'translateY(0)' }], { duration: 280 });
+          console.log('dash button clicked:', b.textContent.trim());
+        });
+      });
+
+      const back = document.getElementById('backHome');
+      if (back) {
+        back.addEventListener('click', function(ev){ ev.preventDefault(); back.animate([{opacity:1},{opacity:0.6},{opacity:1}],{duration:220}); console.log('back clicked'); });
+      }
+
+      document.getElementById('logout').addEventListener('click', function(){
+        // При выходе сохраняем rememberedUsername, но запрещаем автологин до явного повторного сохранения
+        try { localStorage.setItem('autoLoginDisabled', 'true'); } catch(e) {}
+        try { sessionStorage.removeItem('sessionUser'); } catch(e) {}
+        // Добавляем пометку в URL, чтобы при переходе на index.js точно распознать, что был logout
+        window.location.href = 'index.html?loggedout=1';
+      });
+    })();
+  </script>
+</body>
+</html>

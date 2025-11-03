@@ -1,0 +1,291 @@
+/* empty */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap');
+
+:root{
+	--bg1: linear-gradient(135deg, rgba(24,24,35,0.6), rgba(10,25,50,0.6));
+	--glass: rgba(219, 21, 21, 0.685);
+	--glass-2: rgba(255, 0, 0, 0.08);
+	--accent: rgba(11, 127, 185, 0.95);
+	--text: rgba(255,255,255,0.95);
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+	margin:0;
+	font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+	color:var(--text);
+	/* Более тёмный фон страницы */
+	background: linear-gradient(180deg,#050612 0%, #030419 100%);
+	-webkit-font-smoothing:antialiased;
+	-moz-osx-font-smoothing:grayscale;
+}
+
+.page-bg{
+		position:fixed;
+		inset:0;
+		z-index:0;
+			/* Фон — локальная картинка bg.jpg + лёгкая тёмная маска (чуть светлее) для контраста */
+			background:
+				linear-gradient(rgba(0,0,0,0.28), rgba(0,0,0,0.32)),
+				url('./bg.jpg') center/cover no-repeat;
+		background-size: cover;
+		background-position: center;
+		/* небольшие декоративные свечения поверх фонового изображения */
+		box-shadow: inset 0 100px 180px rgba(0,0,0,0.32);
+		/* делаем фон ч/б и возвращаем исходный контраст; blur удалён */
+		filter: grayscale(100%) contrast(1) brightness(1);
+		-webkit-filter: grayscale(100%) contrast(1) brightness(1);
+		pointer-events:none;
+}
+
+.wrapper{
+	min-height:100vh;
+	display:flex;
+	align-items:center;
+	justify-content:center;
+	padding:32px;
+	position:relative;
+	z-index:1;
+}
+
+.card{
+	width:100%;
+	max-width:420px;
+	padding:28px;
+	border-radius:14px;
+	/* Полупрозрачная карточка (glass) — чуть светлее, сильнее размывает фон внутри */
+	background: rgba(12,16,24,0.36);
+	box-shadow: 0 10px 36px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.02);
+	backdrop-filter: blur(14px) saturate(130%);
+	-webkit-backdrop-filter: blur(14px) saturate(130%);
+	border: 1px solid rgba(255,255,255,0.055);
+}
+
+/* Анимация появления карточки */
+@keyframes cardIn {
+	from { opacity: 0; transform: translateY(12px) scale(0.995); }
+	to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.card{
+	animation: cardIn .5s cubic-bezier(.2,.9,.2,1) both;
+}
+
+.title{
+	margin:0 0 18px 0;
+	font-size:20px;
+	font-weight:600;
+	letter-spacing:0.2px;
+}
+
+.field{display:block;margin-bottom:14px}
+.label-text{display:block;font-size:12px;color:rgba(255,255,255,0.65);margin-bottom:6px}
+.input{
+	width:100%;
+	padding:12px 14px;
+	border-radius:10px;
+	border:1px solid rgba(255,255,255,0.05);
+	background: rgba(16,20,28,0.34);
+	/* слегка размываем фон под полем, чтобы текстура внутри выглядела мягкой */
+	backdrop-filter: blur(6px) saturate(115%);
+	-webkit-backdrop-filter: blur(6px) saturate(115%);
+	color:var(--text);
+	outline:none;
+	transition: box-shadow .15s ease, transform .06s ease;
+}
+.input::placeholder{color:rgba(255,255,255,0.4)}
+.input:focus{box-shadow:0 6px 18px rgba(14,30,60,0.35); transform:translateY(-1px)}
+
+.row{display:flex;align-items:center;justify-content:space-between;margin:6px 0 16px}
+.remember{display:flex;align-items:center;gap:10px}
+.remember input{display:none}
+.remember-custom{
+	width:18px;height:18px;border-radius:6px;border:1px solid rgba(255,255,255,0.06);
+	background:rgba(255,255,255,0.02);position:relative;display:inline-block;flex:0 0 18px
+}
+.remember-custom::after{
+	/* Рисуем галочку через правую и нижнюю границы и поворачиваем на 45deg */
+	content: '';
+	position: absolute;
+	left: 4px;
+	top: 2px;
+	width: 6px;
+	height: 10px;
+	border-radius: 2px;
+	opacity: 0;
+	/* Белая галочка вместо акцента */
+	border-right: 2px solid #ffffff;
+	border-bottom: 2px solid #ffffff;
+	transform: rotate(45deg) scale(0.98);
+	transform-origin: center;
+	transition: opacity .12s ease, transform .12s ease;
+}
+.remember input:checked + .remember-custom{background:linear-gradient(180deg, rgba(120,210,255,0.12), rgba(120,210,255,0.06))}
+.remember input:checked + .remember-custom::after{opacity:1}
+.remember-text{font-size:13px;color:rgba(255,255,255,0.85)}
+
+.forgot{font-size:13px;color:rgba(255,255,255,0.65);text-decoration:none}
+.forgot:hover{text-decoration:underline}
+
+.actions{margin-top:6px}
+.btn{
+	width:100%;
+	padding:12px 14px;
+	border-radius:10px;
+	border:1px solid rgba(120,210,255,0.16);
+	font-weight:600;
+	color:var(--text);
+	/* Полупрозрачная кнопка с мягким акцентом и небольшим размытием фона под ней */
+	background: linear-gradient(180deg, rgba(120,210,255,0.12), rgba(120,210,255,0.06));
+	box-shadow: 0 8px 28px rgba(6,18,30,0.38);
+	backdrop-filter: blur(4px) saturate(110%);
+	-webkit-backdrop-filter: blur(4px) saturate(110%);
+	cursor:pointer;
+	transition:transform .12s ease, filter .12s ease, background .12s ease;
+}
+.btn{position:relative;overflow:hidden}
+.btn .btn-text{position:relative;z-index:2}
+
+/* Hover: мягкий scale + glow */
+.btn:hover{filter:brightness(1.08);transform:translateY(-3px) scale(1.02);box-shadow:0 12px 36px rgba(120,210,255,0.12)}
+
+/* Ripple effect */
+.btn .ripple{position:absolute;border-radius:50%;transform:scale(0);background:rgba(255,255,255,0.14);opacity:0.9;pointer-events:none}
+.ripple.animate{animation:rippleAnim .6s ease-out;opacity:0}
+@keyframes rippleAnim{from{transform:scale(0);opacity:0.9}to{transform:scale(4);opacity:0}}
+
+/* Success state: кнопка превращается в чек */
+.btn.success{
+	/* Убираем зелёный цвет успеха — делаем тонкую нейтральную подсветку */
+	background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
+	border-color: rgba(255,255,255,0.06);
+	color: var(--text);
+}
+.btn.success .btn-text{opacity:0;transform:translateY(-6px);transition:opacity .18s, transform .18s}
+.btn .check{
+	position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(0.6);font-size:18px;opacity:0;color:#ffffff;z-index:3;transition:transform .24s cubic-bezier(.22,.9,.3,1), opacity .18s;
+}
+.btn.success .check{opacity:1;transform:translate(-50%,-50%) scale(1)}
+
+/* Рассеянное свечение за галочкой */
+.btn .check::before{
+	content: '';
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	transform: translate(-50%, -50%);
+	width: 46px;
+	height: 46px;
+	border-radius: 50%;
+	background: rgba(255,255,255,0.10);
+	filter: blur(8px);
+	opacity: 0;
+	z-index: 2;
+	transition: opacity .18s ease, transform .18s ease;
+}
+.btn.success .check::before{opacity:1}
+
+.btn:hover{filter:brightness(1.06);transform:translateY(-2px)}
+.btn:active{transform:translateY(0)}
+
+/* Плавное скрытие содержимого карточки при переходе к приветствию */
+.card.fade-out .title,
+.card.fade-out .field,
+.card.fade-out .row,
+.card.fade-out .actions{
+	opacity: 0;
+	transform: translateY(-8px) scale(0.995);
+	transition: opacity .24s ease, transform .24s ease;
+	pointer-events: none;
+}
+
+/* Overlay приветствия */
+.welcome-overlay{
+	position:absolute;
+	inset:0;
+	display:flex;
+	align-items:center;
+	justify-content:center;
+	z-index:60;
+	pointer-events:none;
+	opacity:0;
+	transform: translateY(8px) scale(0.98);
+	transition: opacity .36s cubic-bezier(.2,.9,.2,1), transform .36s cubic-bezier(.2,.9,.2,1);
+}
+.welcome-overlay.show{opacity:1;transform:translateY(0) scale(1)}
+
+.welcome-text{
+	font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+	font-weight:300;
+	font-size:22px;
+	color: rgba(206,234,247,0.96); /* серо-голубой */
+	letter-spacing:0.2px;
+	padding:14px 20px;
+	border-radius:12px;
+	/* Делаем фон полностью прозрачным и убираем тень — останется только сам текст */
+	background: transparent;
+	backdrop-filter: none;
+	-webkit-backdrop-filter: none;
+	box-shadow: none;
+}
+
+/* Стили для страницы личного кабинета */
+.card.dashboard{position:relative;padding:36px 32px;max-width:820px;min-height:360px;display:flex;flex-direction:column;align-items:center;}
+
+.back-btn{
+	position:absolute;left:18px;top:18px;background:transparent;border:0;color:rgba(255,255,255,0.78);font-size:14px;cursor:pointer;padding:8px 10px;border-radius:8px;backdrop-filter:none;
+}
+.back-btn:hover{background:rgba(255,255,255,0.03)}
+
+.avatar{width:96px;height:96px;border-radius:50%;background:linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));border:1px solid rgba(255,255,255,0.05);margin-bottom:12px;box-shadow: 0 8px 30px rgba(0,0,0,0.45);position:relative;}
+
+.avatar{background-size:cover;background-position:center;cursor:default;overflow:visible}
+.avatar[data-has="1"]{border-color:rgba(255,255,255,0.08)}
+
+.avatar::after{content:'';position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 9999px rgba(0,0,0,0.0);} 
+
+/* Внутренняя обёртка для изображения — чтобы overlay-кнопка удаления не удалялась при замене img */
+.avatar-inner{width:100%;height:100%;border-radius:50%;overflow:hidden;position:relative}
+
+/* Сделаем фон внутреннего блока чуть заметным, чтобы видеть границы при отладке */
+.avatar-inner{background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00));}
+
+/* Убедимся, что фон не будет плиткой */
+.avatar-inner{background-repeat: no-repeat; background-size: cover; background-position: center}
+
+/* Если внутри .avatar есть img — растягиваем его на весь круг и используем cover */
+.avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+
+/* Кнопка удаления аватара — ненавязчивая и полупрозрачная, позиционируется поверх правого верхнего края круга */
+.avatar-delete{display:inline-flex;padding:8px 12px;border-radius:10px;background:transparent;border:1px solid rgba(255,255,255,0.06);color:rgba(206,234,247,0.96);cursor:pointer;transition:transform .12s ease,background .12s}
+.avatar-delete:hover{background:rgba(255,255,255,0.02);transform:translateY(-3px)}
+
+.dashboard-welcome{font-size:16px;color:rgba(206,234,247,0.92);font-weight:300;margin:6px 0 18px}
+
+.dashboard-panel{
+	width:100%;margin-top:6px;padding:22px;border-radius:12px;background:rgba(12,16,24,0.28);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.04);
+	display:flex;flex-direction:column;align-items:center;gap:12px;box-shadow: 0 12px 40px rgba(0,0,0,0.45);
+}
+
+.dash-buttons{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.dash-btn{font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; font-weight:300;color:rgba(206,234,247,0.96);background:transparent;border:1px solid rgba(255,255,255,0.06);padding:10px 16px;border-radius:10px;cursor:pointer;transition:transform .12s ease,background .12s}
+.dash-btn:hover{background:rgba(255,255,255,0.02);transform:translateY(-3px)}
+
+/* Кнопка под аватаром — отдельный стиль, но совместимый с dash-btn */
+.avatar-actions{display:flex;justify-content:center}
+.avatar-actions .dash-btn{padding:8px 14px;font-size:14px}
+
+/* Уменьшаем размер аватара на мобильных */
+@media (max-width:520px){
+	.avatar{width:72px;height:72px}
+	.card.dashboard{padding:22px}
+}
+
+@media (max-width:420px){
+	.card{padding:20px;border-radius:12px}
+	.title{font-size:18px}
+}
+
+/* Небольшая декоративная линия внизу */
+.card::after{content:'';display:block;margin-top:18px;height:1px;background:linear-gradient(90deg, transparent, rgba(255,255,255,0.04), transparent);border-radius:2px}
+

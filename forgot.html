@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Восстановление пароля</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="page-bg"></div>
+  <main class="wrapper">
+    <form id="forgotForm" class="card" action="#" method="post" autocomplete="on">
+      <h1 class="title">Восстановление пароля</h1>
+
+      <p style="color:rgba(255,255,255,0.8);margin:0 0 12px 0;font-size:14px">Введите ваш email или логин — мы вышлем инструкцию по восстановлению.</p>
+
+      <label class="field">
+        <span class="label-text">Email или логин</span>
+        <input id="ident" class="input" type="text" name="identifier" placeholder="example@mail.com" required>
+      </label>
+
+      <div class="row" style="margin-top:6px;">
+        <a class="forgot" href="index.html"> Назад</a>
+        <div class="actions" style="flex:0 0 220px;max-width:220px;">
+          <button type="submit" class="btn"><span class="btn-text">Отправить инструкцию</span></button>
+        </div>
+      </div>
+
+    </form>
+  </main>
+
+  <script>
+    (function(){
+      const form = document.getElementById('forgotForm');
+      const ident = document.getElementById('ident');
+
+      form.addEventListener('submit', function(e){
+        e.preventDefault();
+        const val = ident.value.trim();
+        if (!val) {
+          alert('Пожалуйста, заполните поле email или логин.');
+          return;
+        }
+        // Здесь обычно делается запрос на сервер. Для демо — покажем сообщение.
+        alert('Если учётная запись с таким адресом/логином существует, мы отправим письмо с инструкцией.');
+        // Можно показать состояние отправки, очистить поле и т.п.
+        ident.value = '';
+      });
+    })();
+  </script>
+</body>
+</html>

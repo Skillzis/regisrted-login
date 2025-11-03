@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Форма входа</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="page-bg"></div>
+    <main class="wrapper">
+        <form id="loginForm" action="#" method="post" class="card" autocomplete="on">
+            <h1 class="title">Вход</h1>
+
+            <label class="field">
+                <span class="label-text">Логин</span>
+                <input id="username" class="input" type="text" name="username" placeholder="Введите логин" required>
+            </label>
+
+            <label class="field">
+                <span class="label-text">Пароль</span>
+                <input id="password" class="input" type="password" name="password" placeholder="Введите пароль" required>
+            </label>
+
+            <div class="row">
+                <label class="remember">
+                    <input id="remember" type="checkbox" name="remember">
+                    <span class="remember-custom"></span>
+                    <span class="remember-text">Запомнить меня</span>
+                </label>
+                <a class="forgot" href="forgot.html">Забыли пароль?</a>
+            </div>
+
+            <div class="actions">
+                <button type="submit" class="btn"><span class="btn-text">Войти</span></button>
+            </div>
+        </form>
+    </main>
+
+    <script>
+        // Простая логика «Запомнить меня» — сохраняет имя пользователя в localStorage
+        (function(){
+            const username = document.getElementById('username');
+            const remember = document.getElementById('remember');
+            const form = document.getElementById('loginForm');
+            const storageKey = 'rememberedUsername';
+
+            // При загрузке: если есть сохранённый логин — заполнить поле и отметить чекбокс
+            try {
+                const saved = localStorage.getItem(storageKey);
+                let autoDisabled = localStorage.getItem('autoLoginDisabled') === 'true';
+                if (saved) {
+                    username.value = saved;
+                    // Показываем сохранённый логин; чекбокс оставляем отмеченным.
+                    remember.checked = true;
+
+                    try {
+                        // Если пришли со страницы logout с пометкой ?loggedout=1 — явно запрещаем автологин
+                        const params = new URLSearchParams(window.location.search);
+                        if (params.get('loggedout') === '1') {
+                            try { localStorage.setItem('autoLoginDisabled', 'true'); } catch(e) {}
+                            autoDisabled = true;
+                            // очищаем параметр из URL чтобы не влиял далее
+                            history.replaceState(null, '', window.location.pathname);
+                        }
+
+                        const sess = sessionStorage.getItem('sessionUser');
+                        if (!sess && saved === '1' && !autoDisabled) {
+                            sessionStorage.setItem('sessionUser', saved);
+                            // Небольшая задержка чтобы браузер успел отрисовать
+                            setTimeout(() => { window.location.href = 'dashboard.html'; }, 40);
+                        }
+                    } catch (se) {}
+                }
+            } catch (e) {
+                // localStorage может быть недоступен — тихо игнорируем
+            }
+
+            form.addEventListener('submit', function(e){
+                e.preventDefault();
+                const btn = form.querySelector('.btn');
+                const uname = username.value.trim();
+                const pwd = document.getElementById('password').value;
+
+                // Ripple effect
+                const rect = btn.getBoundingClientRect();
+                const r = document.createElement('span');
+                r.className = 'ripple';
+                const size = Math.max(rect.width, rect.height);
+                r.style.width = r.style.height = size + 'px';
+                r.style.left = (event.clientX - rect.left - size/2) + 'px';
+                r.style.top = (event.clientY - rect.top - size/2) + 'px';
+                btn.appendChild(r);
+                requestAnimationFrame(()=> r.classList.add('animate'));
+                setTimeout(()=> r.remove(), 700);
+
+                // Тестовый профиль: логин '1' и пароль '1'
+                if (uname === '1' && pwd === '1') {
+                    try {
+                        if (remember.checked && uname) {
+                            localStorage.setItem(storageKey, uname);
+                            // Разрешаем автологин после явного сохранения
+                            try { localStorage.removeItem('autoLoginDisabled'); } catch(e) {}
+                        } else {
+                            localStorage.removeItem(storageKey);
+                        }
+                        sessionStorage.setItem('sessionUser', uname);
+                    } catch (err) {}
+
+                    // Запускаем последовательность: скрыть элементы, показать приветствие, затем редирект
+                    // 1) Добавляем класс успеха на кнопку (внутренняя анимация), но основное — скрываем содержимое карточки
+                    btn.classList.add('success');
+                    btn.disabled = true;
+
+                    // Скрываем элементы карточки плавно
+                    form.classList.add('fade-out');
+
+                    // Создаём overlay с приветствием (если ещё нет)
+                    let overlay = document.querySelector('.welcome-overlay');
+                    if (!overlay) {
+                        overlay = document.createElement('div');
+                        overlay.className = 'welcome-overlay';
+                        overlay.innerHTML = '<div class="welcome-text">Добро пожаловать!</div>';
+                        document.querySelector('.wrapper').appendChild(overlay);
+                    }
+
+                    // Небольшая задержка чтобы сработал fade-out, затем показываем overlay
+                    setTimeout(() => {
+                        overlay.classList.add('show');
+                    }, 220);
+
+                    // Перенаправляем после завершения анимации (достаточно 800ms)
+                    setTimeout(function(){
+                        window.location.href = 'dashboard.html';
+                    }, 950);
+                    return;
+                }
+
+                // Ошибка авторизации (демо)
+                // небольшая вибрация/shake можно добавить — пока alert
+                alert('Неверный логин или пароль. Для теста используйте логин: 1, пароль: 1');
+            });
+        })();
+    </script>
+</body>
+</html>
